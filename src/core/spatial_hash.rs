@@ -2,9 +2,9 @@
 //!
 //! O(n) collision detection using spatial partitioning.
 
+use nalgebra::Vector2;
 use std::collections::HashMap;
 use uuid::Uuid;
-use nalgebra::Vector2;
 
 /// Spatial hash grid for fast collision detection
 pub struct SpatialHashGrid {
@@ -30,7 +30,14 @@ impl SpatialHashGrid {
     }
 
     /// Insert a ball into the grid
-    pub fn insert(&mut self, ball_id: Uuid, position: Vector2<f32>, radius: f32, score: f32, frame_since_last_split: usize) {
+    pub fn insert(
+        &mut self,
+        ball_id: Uuid,
+        position: Vector2<f32>,
+        radius: f32,
+        score: f32,
+        frame_since_last_split: usize,
+    ) {
         let cell = self.world_to_cell(position.x, position.y);
         let entry = CellEntry {
             ball_id,
@@ -64,8 +71,13 @@ impl SpatialHashGrid {
     }
 
     /// Get entries that might overlap with a given ball
-    pub fn get_nearby_entries<F>(&self, ball_id: Uuid, position: &Vector2<f32>, radius: f32, mut callback: F)
-    where
+    pub fn get_nearby_entries<F>(
+        &self,
+        ball_id: Uuid,
+        position: &Vector2<f32>,
+        _radius: f32,
+        mut callback: F,
+    ) where
         F: FnMut(Uuid, Vector2<f32>, f32, f32, usize),
     {
         // Check current cell and adjacent cells (3x3 grid)
@@ -77,7 +89,13 @@ impl SpatialHashGrid {
                 if let Some(entries) = self.cells.get(&cell) {
                     for entry in entries {
                         if entry.ball_id != ball_id {
-                            callback(entry.ball_id, entry.position, entry.radius, entry.score, entry.frame_since_last_split);
+                            callback(
+                                entry.ball_id,
+                                entry.position,
+                                entry.radius,
+                                entry.score,
+                                entry.frame_since_last_split,
+                            );
                         }
                     }
                 }
